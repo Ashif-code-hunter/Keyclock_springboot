@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Page - Hello World App</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body th:attr="data-authenticated=${#authorization.expression('isAuthenticated()')}">
+<!-- The data-authenticated attribute is used by JavaScript to determine if the user is authenticated -->
+    <div class="container">
+        <header>
+            <h1>User Page</h1>
+            <nav>
+                <ul>
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li sec:authorize="hasRole('ROLE_user')"><a th:href="@{/user-page}">User Page</a></li>
+                    <li sec:authorize="hasRole('ROLE_admin')"><a th:href="@{/admin-page}">Admin Page</a></li>
+                    <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <main>
+            <!-- Unauthenticated View -->
+            <section class="welcome-section" th:if="${!authenticated}">
+                <h2>Welcome to the User Page</h2>
+                <p>You are currently not authenticated. To access protected features, please log in first.</p>
+                
+                <div class="auth-actions">
+                    <h3>Authentication</h3>
+                    <p><a th:href="@{/oauth2/authorization/keycloak}" class="primary-btn">Login with Keycloak</a></p>
+                </div>
+            </section>
+            
+            <!-- Authenticated View -->
+            <section class="welcome-section" th:if="${authenticated}">
+                <h2>Welcome, <span th:text="${name ?: 'User'}">User</span>!</h2>
+                <p>You are now authenticated. You can test the API with your JWT token.</p>
+                
+                <div class="user-info">
+                    <h3>Your Information</h3>
+                    <p>Username: <span th:text="${username ?: 'Not available'}">username</span></p>
+                    <p>Name: <span th:text="${name ?: 'Not available'}">name</span></p>
+                    <p>Email: <span th:text="${email ?: 'Not available'}">email</span></p>
+                </div>
+            </section>
+            
+            <!-- API Testing Section -->
+            <section class="api-section">
+                <h2>API Testing</h2>
+                
+                <!-- Token Section -->
+                <div class="token-section">
+                    <h3>JWT Token</h3>
+                    <div th:if="${!authenticated}" class="warning-box">
+                        <p>You need to <a th:href="@{/oauth2/authorization/keycloak}">login</a> first to get a token.</p>
+                    </div>
+                    
+                    <div th:if="${authenticated && !hasToken}" class="warning-box">
+                        <p>You are authenticated but no token was found.</p>
+                        <p th:if="${tokenError}" class="error-message">Error: <span th:text="${tokenError}">Unknown error</span></p>
+                    </div>
+                    
+                    <div th:if="${authenticated && hasToken}" class="token-info">
+                        <p>Your token is ready to use for API calls:</p>
+                        <button id="showTokenBtn" class="secondary-btn">Show/Hide Token</button>
+                        <pre id="tokenDisplay" style="display: none; max-height: 150px; overflow: auto;">Loading token...</pre>
+                    </div>
+                </div>
+                
+                <!-- API Buttons -->
+                <div class="api-buttons">
+                    <button id="getTokenInfoBtn" class="secondary-btn">Get Token Info</button>
+                    <button id="getGreetingBtn" class="primary-btn">Get Greeting (Protected)</button>
+                </div>
+                
+                <!-- API Response -->
+                <div class="api-result">
+                    <h3>API Response:</h3>
+                    <pre id="apiResponse">Click a button to make an API call</pre>
+                </div>
+                
+                <!-- Status -->
+                <div class="workflow-steps">
+                    <h3>Authentication Status</h3>
+                    <p><strong>Login:</strong> <span th:text="${authenticated ? 'Completed ✓' : 'Not completed yet'}">Not completed</span></p>
+                    <p><strong>Token:</strong> <span th:text="${hasToken ? 'Received ✓' : 'Not received yet'}">Not received</span></p>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Hello World App. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

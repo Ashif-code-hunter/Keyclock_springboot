@@ -1,0 +1,43 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: hello-world-app
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm/protocol/openid-connect/certs
+      client:
+        registration:
+          keycloak:
+            client-id: hello-world-app
+            client-secret: ACMxFnxi6vVJgr4bXPho7ZfFp7vpe6cp
+            authorization-grant-type: authorization_code
+            scope: openid, profile, email, roles
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm
+            authorization-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm/protocol/openid-connect/auth
+            token-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm/protocol/openid-connect/token
+            user-info-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm/protocol/openid-connect/userinfo
+            jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/hello-world-realm/protocol/openid-connect/certs
+            user-name-attribute: preferred_username
+  thymeleaf:
+    cache: false
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.example.helloworld: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+    org.keycloak: DEBUG
+    org.springframework.web.client: DEBUG

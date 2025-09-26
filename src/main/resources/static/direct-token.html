@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Token Grant Demo</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .token-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+        }
+        
+        .token-display {
+            margin-top: 10px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Direct Token Grant Demo</h1>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <main>
+            <section>
+                <h2>Get a Token Directly from Keycloak</h2>
+                <p>This demonstrates how to get a token directly from Keycloak using the Resource Owner Password Credentials grant type.</p>
+                <p><strong>Note:</strong> This is for demonstration purposes only. In a real application, you would use the standard OAuth2 flow with redirect to Keycloak.</p>
+                
+                <div class="form-container">
+                    <form id="tokenForm">
+                        <div class="form-group">
+                            <label for="username">Username:</label>
+                            <input type="text" id="username" name="username" value="testuser" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password:</label>
+                            <input type="password" id="password" name="password" value="password" required>
+                        </div>
+                        <button type="submit" class="primary-btn">Get Token</button>
+                    </form>
+                </div>
+                
+                <div class="token-container" style="display: none;" id="tokenContainer">
+                    <h3>Token Response</h3>
+                    <div class="token-display" id="tokenDisplay">Loading...</div>
+                </div>
+            </section>
+            
+            <section>
+                <h2>Using the Token</h2>
+                <p>Once you have a token, you can use it to make authenticated API calls.</p>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="apiEndpoint">API Endpoint:</label>
+                        <input type="text" id="apiEndpoint" value="/api/v1/greetings" required>
+                    </div>
+                    <button id="callApiBtn" class="secondary-btn" disabled>Call API</button>
+                </div>
+                
+                <div class="token-container" style="display: none;" id="apiResponseContainer">
+                    <h3>API Response</h3>
+                    <div class="token-display" id="apiResponseDisplay">Loading...</div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Hello World App. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Store the access token
+            let accessToken = null;
+            
+            // Get form and display elements
+            const tokenForm = document.getElementById('tokenForm');
+            const tokenContainer = document.getElementById('tokenContainer');
+            const tokenDisplay = document.getElementById('tokenDisplay');
+            const callApiBtn = document.getElementById('callApiBtn');
+            const apiEndpoint = document.getElementById('apiEndpoint');
+            const apiResponseContainer = document.getElementById('apiResponseContainer');
+            const apiResponseDisplay = document.getElementById('apiResponseDisplay');
+            
+            // Handle form submission
+            tokenForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Get form values
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                // Show token container
+                tokenContainer.style.display = 'block';
+                tokenDisplay.textContent = 'Loading...';
+                
+                // Make request to get token
+                fetch('/api/v1/token/direct-grant?username=' + encodeURIComponent(username) + '&password=' + encodeURIComponent(password), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to get token: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Store the access token
+                    accessToken = data.access_token;
+                    
+                    // Format the token data for display
+                    tokenDisplay.textContent = JSON.stringify(data, null, 2);
+                    
+                    // Enable the API call button
+                    callApiBtn.disabled = false;
+                })
+                .catch(error => {
+                    tokenDisplay.textContent = 'Error: ' + error.message;
+                });
+            });
+            
+            // Handle API call button click
+            callApiBtn.addEventListener('click', function() {
+                // Show API response container
+                apiResponseContainer.style.display = 'block';
+                apiResponseDisplay.textContent = 'Loading...';
+                
+                // Get API endpoint
+                const endpoint = apiEndpoint.value;
+                
+                // Make request to API
+                fetch(endpoint, {
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('API request failed: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Format the API response for display
+                    apiResponseDisplay.textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    apiResponseDisplay.textContent = 'Error: ' + error.message;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

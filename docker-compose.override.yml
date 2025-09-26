@@ -1,0 +1,10 @@
+version: '3'
+
+services:
+  # Override the app service to not start automatically
+  # This allows running the app locally with ./gradlew bootRun
+  app:
+    profiles:
+      - production
+    # This ensures the app doesn't start with regular docker-compose up
+    # It will only start if you explicitly run: docker-compose --profile production up

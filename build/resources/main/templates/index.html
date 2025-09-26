@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello World App</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body th:attr="data-authenticated=${#authorization.expression('isAuthenticated()')}">
+<!-- The data-authenticated attribute is used by JavaScript to determine if the user is authenticated -->
+    <div class="container">
+        <header>
+            <h1>Hello World App with Keycloak</h1>
+            <nav>
+                <ul>
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li sec:authorize="hasRole('ROLE_user')"><a th:href="@{/user-page}">User Page</a></li>
+                    <li sec:authorize="hasRole('ROLE_admin')"><a th:href="@{/admin-page}">Admin Page</a></li>
+                    <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Logout</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a th:href="@{/oauth2/authorization/keycloak}">Login</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <main>
+            <section class="welcome-section">
+                <h2>Welcome to the Hello World App</h2>
+                <p>This is a simple Spring Boot application secured with Keycloak.</p>
+                
+                <div sec:authorize="isAuthenticated()" class="user-info">
+                    <h3>User Information</h3>
+                    <p>Username: <span th:text="${username}">username</span></p>
+                    <p>Name: <span th:text="${name}">name</span></p>
+                    <p>Email: <span th:text="${email}">email</span></p>
+                    
+                    <div class="token-info">
+                        <h3>JWT Token Information</h3>
+                        <p>Your JWT token is automatically retrieved and used for API calls.</p>
+                        <button id="showTokenBtn" class="secondary-btn">Show/Hide Token</button>
+                        <pre id="tokenDisplay" style="display: none; max-height: 150px; overflow: auto;">Loading token...</pre>
+                    </div>
+                </div>
+                
+                <div sec:authorize="!isAuthenticated()">
+                    <p>Please <a th:href="@{/oauth2/authorization/keycloak}">login</a> to access the API.</p>
+                    <p>This demo shows how to use JWT tokens with Spring Security and Keycloak:</p>
+                    <ol>
+                        <li>Login with Keycloak credentials</li>
+                        <li>The application receives a JWT token</li>
+                        <li>The token is used for API calls as a Bearer token</li>
+                        <li>The backend validates the token for each request</li>
+                    </ol>
+                    
+                    <div class="demo-links">
+                        <h3>Authentication Flow</h3>
+                        <p>To experience the full authentication flow:</p>
+                        <ol>
+                            <li>Click the <a th:href="@{/oauth2/authorization/keycloak}">Login</a> button above</li>
+                            <li>After successful login, you'll be redirected to this page</li>
+                            <li>Navigate to the <a th:href="@{/user-page}">User Page</a> to see protected content</li>
+                            <li>Use the API Testing section to make authenticated API calls</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="api-section" sec:authorize="isAuthenticated()">
+                <h2>API Testing</h2>
+                <div class="api-buttons">
+                    <button id="getGreetingBtn">Get Greeting</button>
+                    <button id="getAdminGreetingBtn" sec:authorize="hasRole('ROLE_admin')">Get Admin Greeting</button>
+                </div>
+                <div class="api-result">
+                    <h3>API Response:</h3>
+                    <pre id="apiResponse">Click a button to make an API call</pre>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Hello World App. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

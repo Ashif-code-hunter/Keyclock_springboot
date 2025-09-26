@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Page - Hello World App</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body th:attr="data-authenticated=${#authorization.expression('isAuthenticated()')}">
+<!-- The data-authenticated attribute is used by JavaScript to determine if the user is authenticated -->
+    <div class="container">
+        <header>
+            <h1>Admin Page</h1>
+            <nav>
+                <ul>
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li sec:authorize="hasRole('ROLE_user')"><a th:href="@{/user-page}">User Page</a></li>
+                    <li sec:authorize="hasRole('ROLE_admin')"><a th:href="@{/admin-page}">Admin Page</a></li>
+                    <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <main>
+            <section class="welcome-section">
+                <h2>Welcome, Admin <span th:text="${name}">User</span>!</h2>
+                <p>This is a protected page that only authenticated users with the 'admin' role can access.</p>
+                
+                <div class="user-info">
+                    <h3>Your Information</h3>
+                    <p>Username: <span th:text="${username}">username</span></p>
+                    <p>Name: <span th:text="${name}">name</span></p>
+                    <p>Email: <span th:text="${email}">email</span></p>
+                </div>
+            </section>
+            
+            <section class="api-section">
+                <h2>Admin API Testing</h2>
+                <div class="api-buttons">
+                    <button id="getGreetingBtn">Get Greeting</button>
+                    <button id="getAdminGreetingBtn">Get Admin Greeting</button>
+                </div>
+                <div class="api-result">
+                    <h3>API Response:</h3>
+                    <pre id="apiResponse">Click a button to make an API call</pre>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 Hello World App. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

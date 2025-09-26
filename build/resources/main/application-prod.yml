@@ -1,0 +1,9 @@
+server:
+  port: 8080
+
+logging:
+  level:
+    com.example.helloworld: INFO
+  file:
+    max-size: 10MB
+    max-history: 10
