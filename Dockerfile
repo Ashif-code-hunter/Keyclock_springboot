@@ -10,5 +10,6 @@ COPY --from=build /app/build/libs/*.jar app.jar
 # Create directory for logs
 RUN mkdir -p /app/logs
 
+
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
