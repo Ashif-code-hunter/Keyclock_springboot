@@ -64,14 +64,13 @@
                     
                     <div th:if="${authenticated && hasToken}" class="token-info">
                         <p>Your token is ready to use for API calls:</p>
-                        <button id="showTokenBtn" class="secondary-btn">Show/Hide Token</button>
+                        <button id="showTokenBtn" class="secondary-btn">Show/Hide Token Info</button>
                         <pre id="tokenDisplay" style="display: none; max-height: 150px; overflow: auto;">Loading token...</pre>
                     </div>
                 </div>
                 
                 <!-- API Buttons -->
                 <div class="api-buttons">
-                    <button id="getTokenInfoBtn" class="secondary-btn">Get Token Info</button>
                     <button id="getGreetingBtn" class="primary-btn">Get Greeting (Protected)</button>
                 </div>
                 

@@ -9,6 +9,27 @@ import org.springframework.util.SerializationUtils;
 import java.util.Base64;
 import java.util.Optional;
 
+/**
+ * Utility class for managing HTTP cookies in the application.
+ * 
+ * This class provides methods for common cookie operations:
+ * 1. Adding cookies to HTTP responses
+ * 2. Retrieving cookies from HTTP requests
+ * 3. Deleting cookies
+ * 4. Serializing and deserializing objects to/from cookies
+ * 
+ * It's particularly used for JWT token management, storing tokens in cookies
+ * to maintain user sessions across requests. The class implements security
+ * best practices for cookies, such as:
+ * 
+ * - Setting HttpOnly flag to prevent JavaScript access to sensitive cookies
+ * - Configuring cookie expiration times
+ * - Providing secure cookie options for HTTPS environments
+ * 
+ * The utility is used by controllers and security components to manage
+ * authentication state via cookies.
+ */
+
 @Component
 public class CookieUtil {
 

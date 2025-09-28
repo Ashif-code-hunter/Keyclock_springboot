@@ -19,34 +19,55 @@ The application showcases:
 
 ## Quick Start
 
-### 1. Start the Application
+### 1. Fresh Start and Configuration
 
-For a fresh start (recommended for first run or after issues):
+For a fresh start (recommended for first run):
 
 ```bash
-./fresh-start.sh
+# Start Keycloak only
+./run-app.sh
+# Select option 2: Start Keycloak Only
+```
+
+After Keycloak starts:
+
+1. Access the Keycloak Admin Console at [http://localhost:8090/admin/](http://localhost:8090/admin/) (login with admin/admin)
+2. Navigate to Clients > hello-world-app > Credentials tab
+3. Copy the Client Secret
+4. Open the `.env` file and update the KEYCLOAK_CLIENT_SECRET value:
+
+```bash
+# Edit the .env file
+nano .env
+# Update the client secret
+# KEYCLOAK_CLIENT_SECRET=your-client-secret-from-dashboard
+```
+
+### 2. Start the Application
+
+After configuring the client secret:
+
+```bash
+# Start the full application
+./run-app.sh
+# Select option 1: Start Everything
 ```
 
 This script will:
-- Clean up any existing processes and build artifacts
-- Start Keycloak in a Docker container
+
+- Start Keycloak in a Docker container (if not already running)
 - Configure Keycloak with a realm, client, and test users
-- Start the Spring Boot application
+- Start the Spring Boot application with the configured client secret
 
-For a regular start (if you've already set up everything):
-
-```bash
-./run-jwt-demo.sh
-```
-
-### 2. Access the Application
+### 3. Access the Application
 
 Open your browser and navigate to:
+
 ```
-http://localhost:8080/user-page
+http://localhost:8080
 ```
 
-### 3. Authentication Flow
+### 4. Authentication Flow
 
 1. Click the "Login with Keycloak" button
 2. Enter the following credentials:
@@ -69,16 +90,17 @@ http://localhost:8080/user-page
 - **URL**: http://localhost:8090
 - **Realm**: hello-world-realm
 - **Client ID**: hello-world-app
-- **Client Secret**: ACMxFnxi6vVJgr4bXPho7ZfFp7vpe6cp
+- **Client Secret**: Configured in `.env` file
 
 ## Test Users
 
 - Regular User:
+
   - Username: `testuser`
   - Password: `password`
   - Roles: `user`
-
 - Admin User:
+
   - Username: `adminuser`
   - Password: `password`
   - Roles: `admin`, `user`
@@ -86,55 +108,41 @@ http://localhost:8080/user-page
 ## Token Endpoint
 
 The Keycloak token endpoint is:
-```text
+
+```
 http://localhost:8090/realms/hello-world-realm/protocol/openid-connect/token
 ```
 
 ## Testing Scripts
 
-### Test JWT Flow
+The application includes a comprehensive testing script that can test all aspects of the authentication flow:
 
 ```bash
-./test-jwt-flow.sh
+./test-all.sh
 ```
 
-This script tests the complete JWT authentication flow:
+This interactive script provides options to test:
 
-1. Attempts to access a protected endpoint without a token
-2. Obtains a token from Keycloak
-3. Uses the token to access the protected endpoint
-
-### Test Keycloak Token
-
-```bash
-./test-keycloak-token.sh
-```
-
-This script tests the Keycloak token endpoint directly:
-1. Attempts to get a token using the password grant
-2. If successful, uses the token to access the protected endpoint
+1. Basic Authentication Flow - Tests the web-based authentication flow
+2. JWT Flow - Tests JWT token acquisition and API access
+3. Client Credentials Flow - Tests service-to-service authentication
+4. Direct Token Acquisition - Tests direct token acquisition from Keycloak
+5. Token Exchange - Tests exchanging authorization codes for tokens
 
 ## Troubleshooting
 
-### Clean Start
+### Client Secret Issues
 
-If you encounter any issues with the application, try a clean start:
+If you encounter authentication errors:
 
-```bash
-./cleanup.sh
-```
-
-This script will:
-- Stop any running Spring Boot application
-- Stop and remove Docker containers
-- Remove build artifacts
-- Clean Gradle cache
-
-After cleanup, you can start fresh with `./run-jwt-demo.sh`
+1. Verify that you've copied the correct client secret from the Keycloak Admin Console
+2. Make sure the client secret in the `.env` file matches exactly what's shown in Keycloak
+3. Restart the application after updating the `.env` file
 
 ### 401 Unauthorized
 
 If you receive a 401 Unauthorized error:
+
 1. Check if you are authenticated
 2. Try getting a new token by clicking "Get Token Info"
 3. Ensure the token is included in the API request
@@ -142,32 +150,28 @@ If you receive a 401 Unauthorized error:
 ### Invalid Client or Invalid Client Credentials
 
 If you see this error:
+
 1. Verify that the client ID and client secret are correct
 2. Check that the client has the necessary permissions in Keycloak
-3. Ensure the client authentication method is properly configured
-
-### 401 Unauthorized During Token Exchange
-
-If you see a 401 error during the token exchange:
-
-```text
-HTTP POST http://localhost:8090/realms/hello-world-realm/protocol/openid-connect/token
-Response 401 UNAUTHORIZED
-```
-
-This is likely due to missing client authentication. The application uses a custom OAuth2 token client that properly includes the client credentials in the token request. You can test the token exchange directly using the provided script:
-
-```bash
-./test-token-exchange.sh <authorization-code>
-```
-
-Where `<authorization-code>` is the code from the redirect URL after login.
+3. Try regenerating the client secret in Keycloak and updating the `.env` file
 
 ### Invalid User Credentials
 
 If you see this error:
+
 1. Verify that the username and password are correct
 2. Check that the user exists and is enabled in Keycloak
+
+### Clean Start
+
+If you encounter persistent issues:
+
+```bash
+# Clean up everything and start fresh
+./cleanup.sh
+```
+
+Then follow the fresh start instructions above.
 
 ## References
 

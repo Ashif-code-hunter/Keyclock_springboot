@@ -13,6 +13,24 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * Web Controller for serving HTML pages in the application.
+ * 
+ * This controller handles web page requests and integrates with the OAuth2/JWT
+ * authentication system. It provides:
+ * 
+ * 1. A home page accessible to all users
+ * 2. A user page that shows different content based on authentication status
+ * 3. An admin page that requires the admin role
+ * 
+ * For authenticated users, the controller extracts user information from the OAuth2
+ * authentication and adds it to the model for rendering in the templates. It also
+ * retrieves token information when available to display in the UI.
+ * 
+ * Unlike the REST controllers, this controller returns view names that are resolved
+ * to HTML templates by Spring's view resolver.
+ */
+
 @Slf4j
 @Controller
 public class WebController {

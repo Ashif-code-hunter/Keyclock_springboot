@@ -11,6 +11,20 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 
+/**
+ * Logging Aspect for cross-cutting concerns related to logging.
+ * 
+ * This aspect uses Spring AOP (Aspect-Oriented Programming) to add logging functionality
+ * across multiple components without modifying their code. It provides:
+ * 
+ * 1. Method entry and exit logging for all Spring beans in the application
+ * 2. Exception logging when methods throw exceptions
+ * 3. Detailed logging of method arguments and return values
+ * 
+ * The aspect targets repositories, services, and REST controllers in the application,
+ * providing consistent logging across these components without duplicating logging code.
+ */
+
 @Aspect
 @Component
 @Slf4j

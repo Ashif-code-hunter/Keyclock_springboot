@@ -1,7 +1,7 @@
 package com.example.helloworld.config;
 
 import com.example.helloworld.security.CustomOAuth2TokenClient;
-import com.example.helloworld.security.JwtCookieAuthenticationFilter;
+// JwtCookieAuthenticationFilter has been removed
 import com.example.helloworld.security.PkceAuthorizationRequestResolver;
 import com.example.helloworld.security.PkceUtil;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +33,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Security Configuration for the JWT Authentication Demo.
+ * 
+ * This class configures Spring Security with:
+ * 1. OAuth2 login with Keycloak for browser-based authentication
+ * 2. JWT token validation for API authentication
+ * 3. PKCE (Proof Key for Code Exchange) for enhanced security
+ * 4. Role-based access control for protected endpoints
+ * 5. CORS configuration for web clients
+ * 
+ * The configuration defines:
+ * - Public endpoints that don't require authentication
+ * - Protected endpoints that require authentication
+ * - Admin endpoints that require specific roles
+ * - JWT token validation and role extraction from Keycloak tokens
+ * - OAuth2 login flow with PKCE for web UI
+ */
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -52,8 +70,7 @@ public class SecurityConfig {
     
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, 
-            PkceAuthorizationRequestResolver pkceAuthorizationRequestResolver,
-            JwtCookieAuthenticationFilter jwtCookieAuthenticationFilter) throws Exception {
+            PkceAuthorizationRequestResolver pkceAuthorizationRequestResolver) throws Exception {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
@@ -90,8 +107,8 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.ALWAYS)
             )
-            // Add our custom JWT cookie authentication filter
-            .addFilterBefore(jwtCookieAuthenticationFilter, org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class);
+            // JWT cookie authentication filter has been removed
+            ;
             
         return http.build();
     }

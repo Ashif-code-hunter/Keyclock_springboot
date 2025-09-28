@@ -7,6 +7,22 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Implementation of the GreetingService interface.
+ * 
+ * This service provides greeting functionality for the application. It generates
+ * personalized greeting messages with timestamps. The service is used by the
+ * GreetingController to provide responses for the greeting API endpoints.
+ * 
+ * The implementation:
+ * 1. Creates greeting messages with the current timestamp
+ * 2. Provides both default and personalized greetings
+ * 3. Uses ISO date-time format for timestamps
+ * 
+ * This service is a simple example of the service layer in the application's
+ * architecture, separating business logic from the controller layer.
+ */
+
 @Service
 public class GreetingServiceImpl implements GreetingService {
 

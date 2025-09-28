@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const tokenDisplay = document.getElementById('tokenDisplay');
     const showTokenBtn = document.getElementById('showTokenBtn');
     const getGreetingBtn = document.getElementById('getGreetingBtn');
-    const getTokenInfoBtn = document.getElementById('getTokenInfoBtn');
     const getAdminGreetingBtn = document.getElementById('getAdminGreetingBtn');
     
     // Store the token info
@@ -17,6 +16,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Function to get a cookie by name
     function getCookie(name) {
+        console.log('Getting cookie:', name);
+        console.log('Document cookies:', document.cookie);
         const value = `; ${document.cookie}`;
         const parts = value.split(`; ${name}=`);
         if (parts.length === 2) return parts.pop().split(';').shift();
@@ -33,52 +34,27 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add event listener for show/hide token button
     if (showTokenBtn) {
         showTokenBtn.addEventListener('click', function() {
-            // Always check for a cookie when the button is clicked
-            // This ensures we have the latest cookie state
-            const jwtCookie = getCookie('jwt_token');
-            if (jwtCookie && !accessToken) {
-                accessToken = jwtCookie;
-                console.log('JWT token found in cookie when show/hide button clicked');
-            }
-            
+            // Toggle display state
             if (tokenDisplay.style.display === 'none') {
                 tokenDisplay.style.display = 'block';
-                if (tokenInfo) {
-                    // Format the token info for display
-                    const displayInfo = {
-                        access_token: tokenInfo.access_token.substring(0, 20) + '...',
-                        token_type: tokenInfo.token_type,
-                        expires_in: tokenInfo.expires_in + ' seconds',
-                        username: tokenInfo.username,
-                        name: tokenInfo.name,
-                        email: tokenInfo.email,
-                        stored_in_cookie: jwtCookie ? 'Yes' : 'No'
-                    };
-                    tokenDisplay.textContent = JSON.stringify(displayInfo, null, 2);
-                } else if (accessToken) {
-                    // If we have a token from cookie but no token info
-                    const displayInfo = {
-                        access_token: accessToken.substring(0, 20) + '...',
-                        token_type: 'Bearer',
-                        stored_in_cookie: jwtCookie ? 'Yes' : 'No',
-                        note: 'Token found' + (jwtCookie ? ' in cookie' : '') + '. Click "Get Token Info" for more details.'
-                    };
-                    tokenDisplay.textContent = JSON.stringify(displayInfo, null, 2);
-                } else {
-                    tokenDisplay.textContent = 'No token available. Please get token info first.';
+                
+                // Check if we have a token from cookie but no token info
+                const jwtCookie = getCookie('jwt_token');
+                if (jwtCookie && !tokenInfo) {
+                    accessToken = jwtCookie;
+                    // Show temporary info while fetching
+                    tokenDisplay.textContent = 'Loading token info...';
                 }
+                
+                // Fetch token info when showing the token
+                fetchTokenInfo(false); // Pass false to not update the API response area
             } else {
                 tokenDisplay.style.display = 'none';
             }
         });
     }
     
-    // Get token info button
-    if (getTokenInfoBtn) {
-        getTokenInfoBtn.addEventListener('click', function() {
-            fetchTokenInfo();
-        });
-    }
+    // Get token info button event listener removed as we now fetch token info when showing the token
     
     // Get greeting button
     if (getGreetingBtn) {
@@ -95,9 +71,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Function to fetch token info
-    function fetchTokenInfo() {
-        if (apiResponse) {
+    function fetchTokenInfo(updateApiResponse = true) {
+        if (apiResponse && updateApiResponse) {
             apiResponse.textContent = 'Fetching token info...';
+        }
+        
+        // Show loading message in token display if it's visible
+        if (tokenDisplay && tokenDisplay.style.display !== 'none') {
+            tokenDisplay.textContent = 'Loading token info...';
         }
         
         fetch('/api/v1/token/info')
@@ -130,20 +111,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Update token display if it's visible
                 if (tokenDisplay && tokenDisplay.style.display !== 'none') {
-                    const displayInfo = {
-                        access_token: tokenInfo.access_token.substring(0, 20) + '...',
-                        token_type: tokenInfo.token_type,
-                        expires_in: tokenInfo.expires_in + ' seconds',
-                        username: tokenInfo.username,
-                        name: tokenInfo.name,
-                        email: tokenInfo.email,
-                        stored_in_cookie: storedInCookie ? 'Yes' : 'No'
-                    };
-                    tokenDisplay.textContent = JSON.stringify(displayInfo, null, 2);
+                    // Show full token data without truncation
+                    tokenDisplay.textContent = JSON.stringify(data, null, 2);
                 }
                 
-                // Update API response
-                if (apiResponse) {
+                // Update API response if requested
+                if (apiResponse && updateApiResponse) {
                     apiResponse.textContent = 'Token info retrieved successfully:\n\n' + 
                                             JSON.stringify({
                                                 token_type: data.token_type,
@@ -158,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .catch(error => {
                 console.error('Error fetching token info:', error);
                 
-                if (apiResponse) {
+                if (apiResponse && updateApiResponse) {
                     if (error.message) {
                         apiResponse.textContent = 'Error: ' + error.message;
                     } else if (error.error) {
@@ -239,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (error.status === 401 || error.status === 403 || 
                         (error.message && (error.message.includes('401') || error.message.includes('403')))) {
                         apiResponse.textContent += '\n\nThis endpoint requires authentication. ' + 
-                                                 'Please click "Get Token Info" first.';
+                                                 'Please click "Show/Hide Token Info" first to get your token.';
                     }
                 });
         }

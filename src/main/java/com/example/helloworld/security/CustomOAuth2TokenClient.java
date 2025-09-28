@@ -22,7 +22,19 @@ import org.springframework.security.oauth2.core.OAuth2AccessToken;
 
 /**
  * Custom OAuth2 token client that handles the token exchange with Keycloak.
- * This class ensures that client authentication is properly included in the request.
+ * 
+ * This class implements OAuth2AccessTokenResponseClient to provide a custom implementation
+ * for exchanging an authorization code for an access token. The default implementation
+ * in Spring Security OAuth2 doesn't properly handle client authentication for some
+ * Keycloak configurations, so this custom implementation ensures that:
+ * 
+ * 1. Client credentials (client_id and client_secret) are included in the request body
+ * 2. PKCE (Proof Key for Code Exchange) parameters are properly included
+ * 3. All required parameters for the token exchange are present
+ * 4. Proper error handling and logging are implemented
+ * 
+ * This is particularly important for Keycloak, which requires specific parameters
+ * in the token request to properly authenticate the client.
  */
 @Slf4j
 @Component
@@ -38,6 +50,22 @@ public class CustomOAuth2TokenClient implements OAuth2AccessTokenResponseClient<
     private final OAuth2AuthorizationCodeGrantRequestEntityConverter requestEntityConverter = 
             new OAuth2AuthorizationCodeGrantRequestEntityConverter();
     
+    /**
+     * Gets an OAuth2 access token response by exchanging an authorization code for an access token.
+     * 
+     * This method implements the OAuth2 authorization code grant flow by:
+     * 1. Extracting the authorization code and redirect URI from the request
+     * 2. Creating a properly formatted token request with all required parameters
+     * 3. Including PKCE code_verifier if it was used in the authorization request
+     * 4. Sending the request to the Keycloak token endpoint
+     * 5. Processing the response and converting it to an OAuth2AccessTokenResponse
+     * 
+     * @param authorizationCodeGrantRequest The authorization code grant request containing
+     *                                     the authorization code and other parameters
+     * @return An OAuth2AccessTokenResponse containing the access token, refresh token,
+     *         token type, expiration, and other parameters from the token response
+     * @throws RuntimeException if the token exchange fails
+     */
     @Override
     public OAuth2AccessTokenResponse getTokenResponse(OAuth2AuthorizationCodeGrantRequest authorizationCodeGrantRequest) {
         // Log the request details
@@ -118,6 +146,15 @@ public class CustomOAuth2TokenClient implements OAuth2AccessTokenResponseClient<
         }
     }
     
+    /**
+     * Extracts the OAuth2 scopes from the token response.
+     * 
+     * OAuth2 scopes are returned as a space-delimited string in the token response.
+     * This method converts that string into a Set of individual scope strings.
+     * 
+     * @param tokenResponse The token response map from the OAuth2 server
+     * @return A Set of scope strings, or an empty set if no scopes were returned
+     */
     private Set<String> extractScopes(Map<String, Object> tokenResponse) {
         String scopeString = (String) tokenResponse.getOrDefault("scope", "");
         if (scopeString.isEmpty()) {

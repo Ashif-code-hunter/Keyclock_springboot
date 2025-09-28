@@ -14,6 +14,25 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Global Exception Handler for the application.
+ * 
+ * This class provides centralized exception handling across all controllers
+ * in the application. It uses Spring's @ControllerAdvice to intercept exceptions
+ * thrown by controllers and convert them to appropriate HTTP responses with
+ * standardized error messages.
+ * 
+ * The handler provides specialized handling for:
+ * 1. JWT token exceptions - Invalid or expired tokens
+ * 2. Authentication exceptions - Failed login attempts
+ * 3. Access denied exceptions - Insufficient permissions
+ * 4. Resource not found exceptions - Requested resource doesn't exist
+ * 5. General exceptions - Catch-all for other errors
+ * 
+ * Each exception type is mapped to an appropriate HTTP status code and a
+ * consistent error response format using the ErrorResponse class.
+ */
+
 @Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

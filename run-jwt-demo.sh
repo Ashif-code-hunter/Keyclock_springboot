@@ -6,6 +6,18 @@ BLUE='\033[0;34m'
 YELLOW='\033[0;33m'
 NC='\033[0m' # No Color
 
+# Load configuration from .env file if available
+if [ -f ".env" ]; then
+  echo -e "${BLUE}Loading configuration from .env file...${NC}"
+  source .env
+  KEYCLOAK_ENDPOINT="${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token"
+  CLIENT_SECRET="${KEYCLOAK_CLIENT_SECRET}"
+else
+  echo -e "${YELLOW}Warning: .env file not found. Using default configuration.${NC}"
+  KEYCLOAK_ENDPOINT="http://localhost:8090/realms/hello-world-realm/protocol/openid-connect/token"
+  CLIENT_SECRET="<configured in .env file>"
+fi
+
 echo -e "${BLUE}=== JWT Authentication Demo ===${NC}"
 echo -e "${BLUE}This script will start Keycloak and the Spring Boot application${NC}"
 echo ""
@@ -41,7 +53,22 @@ pkill -f "java.*hello-world-app" > /dev/null 2>&1
 
 # Run the Spring Boot application
 echo -e "${BLUE}Starting Spring Boot application...${NC}"
-./gradlew bootRun --args='--spring.profiles.active=docker' &
+
+# Pass environment variables to the Spring Boot application
+export KEYCLOAK_URL KEYCLOAK_REALM KEYCLOAK_CLIENT_ID KEYCLOAK_CLIENT_SECRET APP_BASE_URL
+
+# Print environment variables for debugging
+echo "Using environment variables:"
+echo "KEYCLOAK_URL=$KEYCLOAK_URL"
+echo "KEYCLOAK_REALM=$KEYCLOAK_REALM"
+echo "KEYCLOAK_CLIENT_ID=$KEYCLOAK_CLIENT_ID"
+echo "KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET:0:5}...(truncated)"
+echo "APP_BASE_URL=$APP_BASE_URL"
+
+# Pass environment variables directly to the Java process
+./gradlew bootRun \
+  -Dorg.gradle.jvmargs="-DKEYCLOAK_URL=$KEYCLOAK_URL -DKEYCLOAK_REALM=$KEYCLOAK_REALM -DKEYCLOAK_CLIENT_ID=$KEYCLOAK_CLIENT_ID -DKEYCLOAK_CLIENT_SECRET=$KEYCLOAK_CLIENT_SECRET -DAPP_BASE_URL=$APP_BASE_URL" \
+  --args='--spring.profiles.active=docker' &
 APP_PID=$!
 
 # Wait for the application to start
@@ -75,8 +102,8 @@ echo -e "- Admin only: ${BLUE}http://localhost:8080/api/v1/greetings/admin${NC} 
 echo -e "- Client credentials: ${BLUE}http://localhost:8080/api/v1/token/client-credentials${NC}"
 echo ""
 echo -e "${BLUE}=== Token Endpoint ===${NC}"
-echo -e "${BLUE}http://localhost:8090/realms/hello-world-realm/protocol/openid-connect/token${NC}"
-echo -e "${BLUE}Client Secret: ACMxFnxi6vVJgr4bXPho7ZfFp7vpe6cp${NC}"
+echo -e "${BLUE}${KEYCLOAK_ENDPOINT}${NC}"
+echo -e "${BLUE}Client Secret: ${CLIENT_SECRET}${NC}"
 echo ""
 echo -e "${YELLOW}Press Ctrl+C to stop the application${NC}"
 
